@@ -1,0 +1,22 @@
+# Local Postgres for development. pgvector image is used so later milestones
+# (embeddings / similarity for source reuse) can enable the extension without
+# swapping the container. Milestone 1 itself uses no vector columns.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: athena
+      POSTGRES_PASSWORD: athena
+      POSTGRES_DB: athena
+    ports:
+      - "5432:5432"
+    volumes:
+      - athena_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U athena"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  athena_pgdata:
